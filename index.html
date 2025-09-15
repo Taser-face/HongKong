@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>香港行程助手 · 深色大字版</title>
+  <meta name="theme-color" content="#071833"/>
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAukB9oAXw3kAAAAASUVORK5CYII=">
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #0b0f1a;
+      --border: #0a2b6b;
+      --brand: #0a84ff;
+      --ink: #ffffff;
+      --muted: #c7c7cc;
+      --accent: #1e90ff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,'PingFang SC','Noto Sans SC','Microsoft Yahei',sans-serif;
+      font-size: 20px; /* 放大一倍 */
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 20px 16px 120px; }
+    .titlebar { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+    .titlebar .lh1 { line-height:1.1; }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 14px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.35);
+      margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 26px; font-weight:800; color:#fff; }
+    .card .sub { font-size: 16px; color: var(--muted); }
+    .row { display:flex; align-items:center; gap:10px; flex-wrap: wrap; }
+    .pill {
+      display:inline-block; padding: 6px 14px; border-radius:999px; font-size:18px;
+      border:2px solid var(--border); background:#08142a; color:#e6f0ff;
+    }
+    .pill.active { background: var(--accent); color: #fff; border-color: var(--accent);}
+    .toggle {
+      appearance:none; width:60px; height:34px; border-radius:999px;
+      background:#27324a; position:relative; outline:none; cursor:pointer; vertical-align:middle; border:2px solid var(--border);
+    }
+    .toggle:checked { background: var(--accent); }
+    .toggle::after { content:''; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:50%; background:#fff; transition:transform .2s; }
+    .toggle:checked::after { transform: translateX(24px); }
+    .btn { background:#0a1a36; border:2px solid var(--border); color:#fff; padding:10px 14px; border-radius:14px; font-size:18px; }
+    .btn.primary { background: var(--accent); border-color:var(--accent); color:#fff; }
+    .btn[disabled] { opacity:.5; cursor:not-allowed; }
+    .list { display:flex; flex-direction:column; gap:10px; }
+    .todo { display:flex; align-items:flex-start; gap:12px; }
+    .todo input[type=checkbox] { width:24px; height:24px; margin-top:2px; }
+    .todo .title { font-size:20px; line-height:1.3; color:#fff; }
+    .todo .meta { font-size:16px; color:var(--muted); }
+    .badge { display:inline-block; padding:2px 8px; border-radius:8px; background:#0a1a36; color:#8ec1ff; font-size:14px; border:2px solid var(--border); }
+    .sectionTitle { font-weight:800; margin:10px 0; font-size:24px; }
+    .daycard { background:#060b16; border:2px dashed var(--border); border-radius:14px; padding:10px; margin:10px 0; }
+    .flex { display:flex; }
+    .space-between { justify-content:space-between; }
+    .footgap { height:80px; }
+    .installhint { font-size:16px; color: var(--muted); }
+    .choiceRow { margin-top:10px; }
+    .choiceRow button { margin-right:10px; margin-top:6px; }
+    details.fold > summary { list-style:none; cursor:pointer; outline:none; }
+    details.fold > summary::-webkit-details-marker { display:none; }
+    .summaryBtn {
+      display:flex; align-items:center; justify-content:space-between;
+      width:100%; padding:10px 14px; background:#08142a; border:2px solid var(--border);
+      border-radius:12px; color:#fff; font-weight:700; font-size:22px;
+    }
+    .timePair input[type=time] {
+      background:#08142a; color:#fff; border:2px solid var(--border); border-radius:10px; padding:8px; font-size:18px;
+    }
+    .hint { color:#ffd479; font-size:16px; }
+  </style>
+
+  <script>
+  // ---- Inline manifest for single-file PWA ----
+  (function(){
+    const transparentPNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAukB9oAXw3kAAAAASUVORK5CYII=";
+    const manifest = {
+      name: "香港行程助手（深色大字）",
+      short_name: "HK Trip",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#000000",
+      theme_color: "#071833",
+      icons: [
+        { src: transparentPNG, sizes: "192x192", type: "image/png" },
+        { src: transparentPNG, sizes: "512x512", type: "image/png" }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = url;
+    document.head.appendChild(link);
+  })();
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="titlebar">
+      <div>
+        <div class="lh1" style="font-size:30px; font-weight:900;">香港行程助手（深色大字）</div>
+        <div id="dateStr" class="muted" style="font-size:18px;"></div>
+      </div>
+      <div class="row">
+        <label class="row" style="gap:8px; font-size:18px;">
+          <input id="hkToggle" type="checkbox" class="toggle" checked/>
+          <span>香港时间</span>
+        </label>
+        <button id="resetBtn" class="btn">重置</button>
+      </div>
+    </div>
+
+    <!-- 主界面直接显示 -->
+    <div class="card" id="nowCard">
+      <h3>此刻该做什么？</h3>
+      <div class="sub">到点未选择 A/B 时会在此处提醒</div>
+      <div id="nowBlock" style="margin-top:8px;"></div>
+      <div id="choicePrompt" style="margin-top:10px;"></div>
+      <div id="nightToday" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <h3>今日待办清单</h3>
+      <div class="sub">可勾选完成，自动保存</div>
+      <div id="todoList" class="list" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- 折叠的全部行程 -->
+    <div class="card">
+      <details class="fold" id="foldAll">
+        <summary class="summaryBtn">
+          <span>全部行程（9/17–9/22）</span>
+          <span id="foldArrow">▼</span>
+        </summary>
+        <div id="fullPlan" style="margin-top:12px;"></div>
+      </details>
+    </div>
+
+    <!-- PWA安装 & 保存按钮 -->
+    <div class="card">
+      <h3>操作</h3>
+      <div class="row" style="margin-top:8px;">
+        <button id="installBtn" class="btn primary">安装到主屏（Android/Chrome）</button>
+        <span class="installhint">iPhone：用 Safari 打开 → 分享 → 加入主屏幕</span>
+      </div>
+      <div style="margin-top:12px;">
+        <button id="saveBtn" class="btn" disabled>保存</button>
+        <span id="saveHint" class="muted" style="margin-left:10px;">已保存</span>
+      </div>
+    </div>
+
+    <div class="footgap"></div>
+  </div>
+
+  <script>
+  // ===== Utilities =====
+  const HK_TZ = "Asia/Hong_Kong";
+  function nowInHK() { return new Date(new Date().toLocaleString("en-US", { timeZone: HK_TZ })); }
+  function fmtHM(d) { return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+  function fmtMD(d) { const y=d.getFullYear(), m=d.getMonth()+1, day=d.getDate(); return `${y}/${m}/${day}`; }
+  function isSameYMD(a,b) { return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+  function deepEqual(a,b) { try { return JSON.stringify(a)===JSON.stringify(b); } catch { return false; } }
+
+  // ===== Data =====
+  const PLAN = {
+    days: [
+      {
+        date: "2025-09-17",
+        title: "抵港 → 迪士尼半日",
+        slots: [
+          { id:"arriveHKG", type:"fixed", title:"落地 + 去迪士尼乐园酒店寄存", time:["2025-09-17T11:25:00+08:00","2025-09-17T13:00:00+08:00"], note:"可选蓝色大屿山的士（约15–20分钟）或 S1+东涌线+迪士尼线" },
+          { id:"disney", type:"fixed", title:"香港迪士尼（半日票）玩到闭园", time:["2025-09-17T13:30:00+08:00","2025-09-17T20:00:00+08:00"], note:"酒店↔乐园有免费穿梭巴士；也可步行10–20分钟" },
+        ]
+      },
+      {
+        date: "2025-09-18",
+        title: "酒店慢享 → 搬到铜锣湾皇悦 → 办卡 + 行动模块",
+        slots: [
+          { id:"leisure", type:"fixed", title:"迪士尼乐园酒店慢享/退房寄存", time:["2025-09-18T08:30:00+08:00","2025-09-18T11:00:00+08:00"] },
+          { id:"moveToEmpire", type:"fixed", title:"前往铜锣湾皇悦酒店（天后站）", time:["2025-09-18T11:00:00+08:00","2025-09-18T13:00:00+08:00"] },
+          { id:"banking", type:"fixed", title:"开户（优先 HSBC One / 备选渣打临柜）", time:["2025-09-18T13:30:00+08:00","2025-09-18T16:30:00+08:00"], note:"周一–五 9:00–17:00；周六至13:00；周日休" },
+          { id:"slot18", type:"choice", title:"可选：行动A 或 行动B", time:["2025-09-18T16:30:00+08:00","2025-09-18T21:00:00+08:00"],
+            choices: {
+              A: { id:"A_MOKO_18", title:"行动A｜MOKO 新世纪广场（SEVENTEEN 快闪）", where:"旺角东站上盖（天后→金钟→旺角东）" },
+              B: { id:"B_VH_18", title:"行动B｜维港 + 星光大道 + K11 MUSEA", where:"湾仔码头→天星小轮→尖沙咀海滨（K11 紧邻星光大道）" },
+            }
+          },
+          { id:"Cnight18", type:"optional", title:"（可选）行动C｜铜锣湾夜逛：登龙街美食/渣甸坊市集/时代广场", time:["2025-09-18T19:30:00+08:00","2025-09-18T22:30:00+08:00"] },
+        ]
+      },
+      {
+        date: "2025-09-19",
+        title: "ifc 取机 + 行动模块 + 夜逛可选",
+        slots: [
+          { id:"ifcPickup", type:"fixed", title:"前往 ifc 取 iPhone（按预约时段）", time:["2025-09-19T10:00:00+08:00","2025-09-19T12:30:00+08:00"] },
+          { id:"slot19", type:"choice", title:"可选：行动A 或 行动B（与 9/18 互补）", time:["2025-09-19T13:30:00+08:00","2025-09-19T21:00:00+08:00"],
+            choices: {
+              A: { id:"A_MOKO_19", title:"行动A｜MOKO 新世纪广场（SEVENTEEN 快闪）", where:"旺角东站上盖（天后→金钟→旺角东）" },
+              B: { id:"B_VH_19", title:"行动B｜维港 + 星光大道 + K11 MUSEA", where:"湾仔码头→天星小轮→尖沙咀海滨（K11 紧邻星光大道）" },
+            }
+          },
+          { id:"Cnight19", type:"optional", title:"（可选）行动C｜铜锣湾夜逛：登龙街美食/渣甸坊市集/时代广场", time:["2025-09-19T19:30:00+08:00","2025-09-19T22:30:00+08:00"] },
+        ]
+      },
+      {
+        date: "2025-09-20",
+        title: "室内/不晒的轻松备选（1）",
+        slots: [
+          { id:"opt1", type:"suggest", title:"海洋公园（缆车+水族馆，可加海龙王餐厅）" },
+          { id:"opt2", type:"suggest", title:"西九文化区：M+（设计/影像）+ 香港故宫（书画），午餐戏曲中心" },
+          { id:"opt3", type:"suggest", title:"尖沙咀博物馆线：艺术馆 + 科学馆 + 天文馆（串场空调）" },
+          { id:"opt4", type:"suggest", title:"中环文化地标：PMQ / 大馆 Tai Kwun / 中环街市（文创+餐饮）" },
+          { id:"opt5", type:"suggest", title:"商场主题日：太古广场 / 又一城 / 朗豪坊（地铁直达，雨天友好）" },
+          { id:"opt6", type:"suggest", title:"湾仔会展周边：金紫荆广场 + 利东街（有顶棚，吃喝逛一体）" },
+          { id:"opt7", type:"suggest", title:"铜锣湾深度：时代广场主题展 + 利园线逛街 + 登龙街美食" },
+        ]
+      },
+      {
+        date: "2025-09-21",
+        title: "室内/不晒的轻松备选（2）",
+        slots: [
+          { id:"opt8", type:"suggest", title:"K11 MUSEA 深度逛 + K11 Art House 观影 + 海滨休闲" },
+          { id:"opt9", type:"suggest", title:"海港城 + 1881 + 钟楼&天星码头 一线（随时入商场避暑）" },
+          { id:"opt10", type:"suggest", title:"太古城中心 + 太古坊（空调连通，餐饮丰富）" },
+          { id:"opt11", type:"suggest", title:"赤柱广场（半室外有顶棚）+ 美利楼 + 泳滩看海（挑阴天）" },
+          { id:"opt12", type:"suggest", title:"又一城 + APITA 超市采买（回程伴手礼）" },
+        ]
+      },
+      {
+        date: "2025-09-22",
+        title: "返程日",
+        slots: [
+          { id:"pack", type:"fixed", title:"打包退房，检查证件/充电线" },
+          { id:"toAirport", type:"fixed", title:"前往机场（A11/机场快线/的士）", time:["2025-09-22T09:30:00+08:00","2025-09-22T11:00:00+08:00"] },
+          { id:"fly", type:"fixed", title:"12:30 起飞 → 15:05 抵达无锡" },
+        ]
+      },
+    ]
+  };
+
+  const LS_KEY = "hk_trip_plan_state_v2_dark";
+  const LS_SAVED = "hk_trip_plan_saved_v2_dark";
+  function loadState() { try { return JSON.parse(localStorage.getItem(LS_KEY)||"{}"); } catch { return {}; } }
+  function saveState(s) { localStorage.setItem(LS_KEY, JSON.stringify(s)); }
+  function loadSaved() { try { return JSON.parse(localStorage.getItem(LS_SAVED)||"{}"); } catch { return {}; } }
+  function saveSnapshot(s) { localStorage.setItem(LS_SAVED, JSON.stringify(s)); }
+
+  // ===== State =====
+  let appState = (function(){
+    const s = loadState();
+    return {
+      useHK: true,
+      selected: {"2025-09-18": (s?.selected?.["2025-09-18"] ?? null), "2025-09-19": (s?.selected?.["2025-09-19"] ?? null)},
+      nights: {"2025-09-18": (s?.nights?.["2025-09-18"] ?? false), "2025-09-19": (s?.nights?.["2025-09-19"] ?? false)},
+      done: s?.done || {},
+      custom: s?.custom || {
+        "2025-09-20": { option: null, start: "", end: "" },
+        "2025-09-21": { option: null, start: "", end: "" },
+      }
+    };
+  })();
+
+  // 保存按钮状态
+  function getSnapshot() {
+    return {
+      selected: appState.selected,
+      nights: appState.nights,
+      done: appState.done,
+      custom: appState.custom,
+    };
+  }
+  function refreshSaveButton() {
+    const saveBtn = document.getElementById("saveBtn");
+    const hint = document.getElementById("saveHint");
+    const saved = loadSaved();
+    const dirty = JSON.stringify(saved) !== JSON.stringify(getSnapshot());
+    saveBtn.disabled = !dirty;
+    hint.textContent = dirty ? "有未保存更改" : "已保存";
+  }
+  function persist() { saveState(appState); refreshSaveButton(); }
+
+  // ===== Logic =====
+  function getTodayDate() { return appState.useHK ? nowInHK() : new Date(); }
+
+  function enrichDay(day) {
+    const items = [];
+    for (const slot of day.slots) {
+      if (slot.type === "choice") {
+        const sel = appState.selected[day.date];
+        if (sel && slot.choices?.[sel]) {
+          const c = slot.choices[sel];
+          items.push(Object.assign({}, slot, { effectiveId: c.id, effectiveTitle: c.title, effectiveWhere: c.where }));
+        } else {
+          items.push(Object.assign({}, slot, { effectiveId: slot.id, pending: true }));
+        }
+      } else if (slot.type === "optional") {
+        const enabled = appState.nights[day.date];
+        if (enabled) items.push(Object.assign({}, slot, { effectiveId: slot.id }));
+      } else {
+        items.push(Object.assign({}, slot, { effectiveId: slot.id }));
+      }
+    }
+    // 20/21 自定义选择渲染为具体项
+    if (day.date==="2025-09-20" || day.date==="2025-09-21") {
+      const custom = appState.custom[day.date];
+      if (custom?.option) {
+        const chosen = day.slots.find(s=>s.id===custom.option);
+        if (chosen) {
+          items.push({
+            id: "custom-"+day.date,
+            type: "fixed",
+            title: "我的选择｜"+chosen.title,
+            time: (custom.start && custom.end) ? [day.date+"T"+custom.start+":00+08:00", day.date+"T"+custom.end+":00+08:00"] : null,
+            effectiveId: "custom-"+day.date,
+            note: "可在“全部行程”中调整"
+          });
+        }
+      }
+    }
+    items.sort((a,b) => {
+      const ta = a.time ? new Date(a.time[0]).getTime() : Infinity;
+      const tb = b.time ? new Date(b.time[0]).getTime() : Infinity;
+      return ta - tb;
+    });
+    return items;
+  }
+
+  function computeTodayPlan() {
+    const today = getTodayDate();
+    const day = PLAN.days.find(d => isSameYMD(new Date(d.date+"T00:00:00+08:00"), today));
+    if (!day) return { day:null, items:[], current:null, next:null };
+    const items = enrichDay(day);
+    const nowT = today.getTime();
+    let current=null, next=null;
+    for (const it of items) {
+      if (!it.time) continue;
+      const st = new Date(it.time[0]).getTime();
+      const ed = new Date(it.time[1]).getTime();
+      if (nowT >= st && nowT <= ed) { current = it; break; }
+      if (nowT < st && !next) next = it;
+    }
+    return { day, items, current, next };
+  }
+
+  // A/B 选择互补逻辑
+  function chooseAB(dayStr, val) {
+    appState.selected[dayStr] = val;
+    if (val==="A" || val==="B") {
+      const other = dayStr==="2025-09-18" ? "2025-09-19" : "2025-09-18";
+      appState.selected[other] = (val==="A") ? "B" : "A";
+    }
+    persist(); renderAll();
+  }
+
+  // ===== Render =====
+  const elDateStr = document.getElementById("dateStr");
+  const elHK = document.getElementById("hkToggle");
+  const elNow = document.getElementById("nowBlock");
+  const elChoicePrompt = document.getElementById("choicePrompt");
+  const elNightToday = document.getElementById("nightToday");
+  const elTodo = document.getElementById("todoList");
+  const elFull = document.getElementById("fullPlan");
+
+  function renderHeader() {
+    const d = getTodayDate();
+    elDateStr.textContent = fmtMD(d) + " · " + (appState.useHK ? "以香港时间判断" : "以设备时间判断");
+    elHK.checked = appState.useHK;
+  }
+
+  function renderNow() {
+    const plan = computeTodayPlan();
+    elChoicePrompt.innerHTML = '';
+    elNightToday.innerHTML = '';
+    if (!plan.day) {
+      elNow.innerHTML = '<div class="muted">今天不在 9/17–9/22 行程范围内。</div>';
+      elTodo.innerHTML = '<div class="muted">今日不在行程期内。</div>';
+      return;
+    }
+    // current
+    if (plan.current) {
+      const t = plan.current;
+      elNow.innerHTML = `
+        <div style="margin-bottom:6px;">
+          <div class="muted" style="font-size:18px;">正在进行</div>
+          <div style="font-size:24px;font-weight:800;color:#fff;">${t.effectiveTitle || t.title}</div>
+          ${t.effectiveWhere ? `<div class="muted" style="font-size:18px;">${t.effectiveWhere}</div>` : ""}
+          ${t.time ? `<div class="muted" style="font-size:18px;">${fmtHM(new Date(t.time[0]))}–${fmtHM(new Date(t.time[1]))}</div>` : ""}
+        </div>`;
+    } else {
+      elNow.innerHTML = '<div class="muted">当前无进行中的计划。</div>';
+    }
+    // next
+    if (plan.next) {
+      const n = plan.next;
+      elNow.innerHTML += `
+        <div style="margin-top:8px;">
+          <div class="muted" style="font-size:18px;">下一项</div>
+          <div style="font-weight:800;color:#fff;">${n.effectiveTitle || n.title}</div>
+          ${n.time ? `<div class="muted" style="font-size:18px;">${fmtHM(new Date(n.time[0]))}–${fmtHM(new Date(n.time[1]))}</div>` : ""}
+        </div>`;
+    }
+    // 到点未选 A/B 的即时提醒（仅 18/19 生效）
+    const dstr = plan.day.date;
+    if ((dstr==="2025-09-18" || dstr==="2025-09-19")) {
+      const slotId = dstr==="2025-09-18" ? "slot18" : "slot19";
+      const slot = plan.day.slots.find(s=>s.id===slotId);
+      if (slot) {
+        const nowT = getTodayDate().getTime();
+        const st = new Date(slot.time[0]).getTime(), ed = new Date(slot.time[1]).getTime();
+        if (nowT>=st && nowT<=ed && !appState.selected[dstr]) {
+          elChoicePrompt.innerHTML = `
+            <div class="hint">现在是可选时段，请在下方选择：</div>
+            <div class="choiceRow">
+              <button class="pill" id="nowChooseA">A｜MOKO 快闪</button>
+              <button class="pill" id="nowChooseB">B｜维港+星光大道+K11</button>
+            </div>`;
+          document.getElementById("nowChooseA").onclick = ()=>chooseAB(dstr, "A");
+          document.getElementById("nowChooseB").onclick = ()=>chooseAB(dstr, "B");
+        }
+      }
+      // 夜逛 C 开关
+      if (dstr==="2025-09-18" || dstr==="2025-09-19") {
+        const enabled = !!appState.nights[dstr];
+        elNightToday.innerHTML = `
+          <label class="row" style="gap:10px;">
+            <input id="nightToggle" type="checkbox" class="toggle" ${enabled?'checked':''}/>
+            <span>今晚加入 行动C：铜锣湾夜逛 到待办</span>
+          </label>`;
+        const nightEl = document.getElementById("nightToggle");
+        nightEl.addEventListener("change", (e) => {
+          appState.nights[dstr] = e.target.checked; persist(); renderAll();
+        });
+      }
+    }
+
+    // 今日待办
+    if (plan.items.length) {
+      elTodo.innerHTML = plan.items.map(it => {
+        const done = !!appState.done[it.effectiveId];
+        return `<div class="todo">
+          <input type="checkbox" data-id="${it.effectiveId}" ${done?'checked':''}/>
+          <div>
+            <div class="title" style="${done?'text-decoration:line-through;color:#9aa0a6;':''}">${it.effectiveTitle || it.title}</div>
+            ${it.effectiveWhere?`<div class="meta">${it.effectiveWhere}</div>`:''}
+            ${it.time?`<div class="meta">${fmtHM(new Date(it.time[0]))}–${fmtHM(new Date(it.time[1]))}</div>`:''}
+            ${it.note?`<div class="meta">${it.note}</div>`:''}
+          </div>
+        </div>`;
+      }).join("");
+      elTodo.querySelectorAll("input[type=checkbox]").forEach(ch => {
+        ch.addEventListener("change", () => {
+          const id = ch.getAttribute("data-id");
+          appState.done[id] = ch.checked;
+          persist();
+        });
+      });
+    } else {
+      elTodo.innerHTML = '<div class="muted">今日无待办，请在上方先选择 A/B 或开启夜逛 C。</div>';
+    }
+  }
+
+  function renderFull() {
+    const parts = [];
+    for (const day of PLAN.days) {
+      const items = enrichDay(day);
+      const isToday = isSameYMD(new Date(day.date+'T00:00:00+08:00'), getTodayDate());
+      parts.push(`<div class="daycard">
+        <div class="flex space-between">
+          <div class="sectionTitle">${day.date} · ${day.title} ${isToday?'<span class="badge">今天</span>':''}</div>
+        </div>
+        ${items.map(it => `
+          <div style="padding:8px 0; border-top:2px solid var(--border); display:flex; align-items:flex-start; gap:12px;">
+            <input type="checkbox" class="doneBox" data-id="${it.effectiveId || it.id}" style="width:22px;height:22px; margin-top:4px;" ${appState.done[it.effectiveId||it.id]?'checked':''}/>
+            <div>
+              <div style="font-size:20px; font-weight:700; color:#fff;">${it.effectiveTitle || it.title} ${it.pending?'<span class="badge" style="margin-left:8px;">待选择 A/B</span>':''}</div>
+              ${it.effectiveWhere?`<div class="muted" style="font-size:16px;">${it.effectiveWhere}</div>`:''}
+              ${it.time?`<div class="muted" style="font-size:16px;">${fmtHM(new Date(it.time[0]))}–${fmtHM(new Date(it.time[1]))}</div>`:''}
+              ${it.note?`<div class="muted" style="font-size:16px;">${it.note}</div>`:''}
+            </div>
+          </div>`).join("")}
+        ${ (day.date==='2025-09-18'||day.date==='2025-09-19') ? `
+          <div class="choiceRow">
+            <button class="pill ${(appState.selected[day.date]==='A')?'active':''}" data-day="${day.date}" data-val="A">选择行动A</button>
+            <button class="pill ${(appState.selected[day.date]==='B')?'active':''}" data-day="${day.date}" data-val="B">选择行动B</button>
+            <button class="pill ${(appState.selected[day.date]===null)?'active':''}" data-day="${day.date}" data-val="">暂不选择</button>
+          </div>
+          <div class="choiceRow">
+            <label class="row" style="gap:10px;">
+              <input type="checkbox" class="toggle nightToggle" data-day="${day.date}" ${appState.nights[day.date]?'checked':''}/>
+              <span>今晚加入 行动C：铜锣湾夜逛 到待办</span>
+            </label>
+          </div>
+        ` : '' }
+        ${ (day.date==='2025-09-20'||day.date==='2025-09-21') ? `
+          <div class="choiceRow">
+            <div class="muted">选择一个行动：</div>
+            ${day.slots.map(s=>`<button class="pill ${(appState.custom[day.date]?.option===s.id)?'active':''}" data-customday="${day.date}" data-option="${s.id}">${s.title}</button>`).join('')}
+          </div>
+          <div class="choiceRow timePair">
+            <div class="muted">选择时间段（24小时制）：</div>
+            <input type="time" class="tStart" data-day="${day.date}" value="${appState.custom[day.date]?.start||''}"/>
+            <span style="margin:0 6px;">—</span>
+            <input type="time" class="tEnd" data-day="${day.date}" value="${appState.custom[day.date]?.end||''}"/>
+          </div>
+        ` : '' }
+      </div>`);
+    }
+    elFull.innerHTML = parts.join("");
+
+    // 勾选“已完成”
+    elFull.querySelectorAll(".doneBox").forEach(ch => {
+      ch.addEventListener("change", () => {
+        const id = ch.getAttribute("data-id");
+        appState.done[id] = ch.checked; persist();
+      });
+    });
+    // A/B 按钮
+    elFull.querySelectorAll("button[data-day]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const day = btn.getAttribute("data-day");
+        const val = btn.getAttribute("data-val") || null;
+        chooseAB(day, val);
+      });
+    });
+    // 夜逛开关
+    elFull.querySelectorAll(".nightToggle").forEach(tgl => {
+      tgl.addEventListener("change", (e)=>{
+        const day = tgl.getAttribute("data-day");
+        appState.nights[day] = e.target.checked; persist(); renderAll();
+      });
+    });
+    // 20/21 选项与时间
+    elFull.querySelectorAll("button[data-customday]").forEach(btn => {
+      btn.addEventListener("click", ()=>{
+        const d = btn.getAttribute("data-customday");
+        const opt = btn.getAttribute("data-option");
+        appState.custom[d] = appState.custom[d] || { option:null, start:"", end:"" };
+        appState.custom[d].option = opt; persist(); renderAll();
+      });
+    });
+    elFull.querySelectorAll("input.tStart").forEach(inp => {
+      inp.addEventListener("change", ()=>{
+        const d = inp.getAttribute("data-day");
+        appState.custom[d] = appState.custom[d] || { option:null, start:"", end:"" };
+        appState.custom[d].start = inp.value; persist();
+      });
+    });
+    elFull.querySelectorAll("input.tEnd").forEach(inp => {
+      inp.addEventListener("change", ()=>{
+        const d = inp.getAttribute("data-day");
+        appState.custom[d] = appState.custom[d] || { option:null, start:"", end:"" };
+        appState.custom[d].end = inp.value; persist();
+      });
+    });
+  }
+
+  function renderAll() { renderHeader(); renderNow(); renderFull(); }
+
+  // ===== Events =====
+  document.getElementById("hkToggle").addEventListener("change", (e)=>{ appState.useHK = e.target.checked; renderAll(); });
+  document.getElementById("resetBtn").addEventListener("click", ()=>{
+    if (confirm("重置将清除你的选择、时间段与完成状态，确定？")) {
+      appState.selected = {"2025-09-18": null, "2025-09-19": null};
+      appState.nights = {"2025-09-18": false, "2025-09-19": false};
+      appState.done = {};
+      appState.custom = {"2025-09-20": { option:null, start:"", end:"" }, "2025-09-21": { option:null, start:"", end:"" }};
+      persist(); renderAll();
+    }
+  });
+  document.getElementById("saveBtn").addEventListener("click", ()=>{
+    saveSnapshot(getSnapshot()); refreshSaveButton();
+  });
+  // 折叠箭头变化
+  const f = document.getElementById("foldAll");
+  const arrow = document.getElementById("foldArrow");
+  f.addEventListener("toggle", ()=>{ arrow.textContent = f.open ? "▲" : "▼"; });
+
+  // ===== install prompt (Android/Chrome) =====
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); deferredPrompt = e;
+  });
+  document.getElementById('installBtn').addEventListener('click', async ()=>{
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+    else { alert("如未出现弹窗：Chrome 菜单 → 添加到主屏幕；iPhone：Safari → 分享 → 加入主屏幕"); }
+  });
+
+  // ===== Service Worker (single-file) =====
+  if ('serviceWorker' in navigator) {
+    const swCode = `self.addEventListener('install', e=>{e.waitUntil((async()=>{const c=await caches.open('hktrip-v2-dark'); await c.addAll([self.location.href]);})());});
+self.addEventListener('activate', e=>{e.waitUntil((async()=>{const keys=await caches.keys(); await Promise.all(keys.filter(k=>k!=='hktrip-v2-dark').map(k=>caches.delete(k)));})());});
+self.addEventListener('fetch', e=>{e.respondWith((async()=>{try{return await fetch(e.request);}catch(err){const c=await caches.open('hktrip-v2-dark'); const m=await c.match(self.location.href); return m||Response.error();}})());});`;
+    const blob = new Blob([swCode], {type:'text/javascript'});
+    const swURL = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swURL);
+  }
+
+  // ===== initial render & timer =====
+  if (!localStorage.getItem(LS_SAVED)) { saveSnapshot(getSnapshot()); }
+  renderAll();
+  refreshSaveButton();
+  setInterval(()=>{ renderAll(); }, 30000);
+  </script>
+</body>
+</html>
